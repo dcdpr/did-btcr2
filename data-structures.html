@@ -39,7 +39,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-fc7867fb.js";
+            window.path_to_searchindex_js = "searchindex-41d0783e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-222e76be.js"></script>
@@ -902,10 +902,10 @@ Show Example
 <p>This data structure is defined by DID Resolution v1 <a class="bib-cite" href="bibliography.html#DID-RESOLUTION" title="Decentralized Identifier Resolution (DID Resolution) v1">DID-RESOLUTION</a>.</p>
 <p>Resolution options MAY contain the following properties:</p>
 <ul>
-<li><code>versionId</code>: OPTIONAL ASCII string representation of the specific version of a DID document to be resolved.</li>
-<li><code>versionTime</code>: OPTIONAL XML Datetime normalized to UTC without sub-second decimal precision. The DID document to be resolved is the most recent version of the DID document that was valid for the DID at or before the specified <code>versionTime</code>.</li>
-<li><code>minConf</code>: OPTIONAL positive integer (minimum <code>1</code>). The minimum number of Bitcoin block confirmations required on a <a href="./terminology.html#beacon-signal">Beacon Signal</a> transaction during resolution. Defaults to <code>6</code>.</li>
-<li><code>sidecar</code>: <a href="./data-structures.html#sidecar-data">Sidecar Data (data structure)</a>.</li>
+<li><code>versionId</code>: OPTIONAL ASCII string representation of the specific version of a DID document to be resolved. It MUST be one or more ASCII digits that do not start with <code>0</code>, with a value of at most 2^53 - 1.</li>
+<li><code>versionTime</code>: OPTIONAL XML Datetime normalized to UTC without sub-second decimal precision. It MUST have the form <code>YYYY-MM-DDThh:mm:ssZ</code>, with a four-digit year and <code>hh</code> at most <code>23</code>. The DID document to be resolved is the most recent version of the DID document that was valid for the DID at or before the specified <code>versionTime</code>.</li>
+<li><code>minConf</code>: OPTIONAL positive integer (minimum <code>1</code>). It MUST be either a string that follows the rule for <code>versionId</code>, or a JSON number from 1 to 2^53 - 1 with an integer value, such as <code>6</code> or <code>6.0</code>. The minimum number of Bitcoin block confirmations required on a <a href="./terminology.html#beacon-signal">Beacon Signal</a> transaction during resolution. Defaults to <code>6</code>.</li>
+<li><code>sidecar</code>: <a href="./data-structures.html#sidecar-data">Sidecar Data (data structure)</a>. It MUST be a JSON object with no <code>null</code> members, and its <code>updates</code>, <code>casUpdates</code> and <code>smtProofs</code> members, when present, MUST be arrays. Resolve checks the rest of its contents only where it uses them.</li>
 </ul>
 <div class="tabs" id="resolution-options-example">
   
