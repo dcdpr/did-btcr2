@@ -39,7 +39,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-7b75c4f8.js";
+            window.path_to_searchindex_js = "searchindex-99680bd8.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-222e76be.js"></script>
@@ -207,7 +207,8 @@ informative: it lets an implementer check a built-in copy.</li>
 <p>The context defines terms in the namespace <code>https://btcr2.dev/ns#</code>, described by the
 vocabulary at <code>https://btcr2.dev/ns</code> (<a href="context/ns.jsonld">context/ns.jsonld</a>). A term that
 already has an IRI keeps it: <code>serviceEndpoint</code> on a beacon service is defined by the DID
-v1.1 context.</p>
+v1.1 context. The type URLs of the <a href="errors.html">errors</a> are in the same namespace, and the
+vocabulary describes them too.</p>
 <p><a href="./data-structures.html#sidecar-data">Sidecar Data</a> carries JSON documents that resolution
 checks against on-chain hashes. JSON-LD processing may rewrite a node value without changing
 its meaning, which changes its hash, so every Sidecar Data field (<code>genesisDocument</code>,

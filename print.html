@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-7b75c4f8.js";
+            window.path_to_searchindex_js = "searchindex-99680bd8.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-222e76be.js"></script>
@@ -778,7 +778,8 @@ informative: it lets an implementer check a built-in copy.</li>
 <p>The context defines terms in the namespace <code>https://btcr2.dev/ns#</code>, described by the
 vocabulary at <code>https://btcr2.dev/ns</code> (<a href="context/ns.jsonld">context/ns.jsonld</a>). A term that
 already has an IRI keeps it: <code>serviceEndpoint</code> on a beacon service is defined by the DID
-v1.1 context.</p>
+v1.1 context. The type URLs of the <a href="#errors">errors</a> are in the same namespace, and the
+vocabulary describes them too.</p>
 <p><a href="#sidecar-data-1">Sidecar Data</a> carries JSON documents that resolution
 checks against on-chain hashes. JSON-LD processing may rewrite a node value without changing
 its meaning, which changes its hash, so every Sidecar Data field (<code>genesisDocument</code>,
@@ -2634,22 +2635,43 @@ return candidateHash == proof.id;</code></pre>
 <p>The algorithms described in this specification can raise the specific errors listed below. Additional error types defined in the Errors section of DID Resolution v1 <a class="bib-cite" href="#DID-RESOLUTION" title="Decentralized Identifier Resolution (DID Resolution) v1">DID-RESOLUTION</a> may also be raised.</p>
 <p>These errors are assumed to be fatal and all <strong>did:btcr2</strong> operations must abort when one of these errors are raised.</p>
 <p>Each error below declares the DID Resolution error type that it refines, as the Errors section of DID Resolution v1 <a class="bib-cite" href="#DID-RESOLUTION" title="Decentralized Identifier Resolution (DID Resolution) v1">DID-RESOLUTION</a> allows. A binding can use the declaration to decide how to convey the error. In the HTTP(S) binding, a resolver SHOULD send the HTTP status code of the error type that the error refines.</p>
+<p>Each error below also has a type URL in the namespace <code>https://btcr2.dev/ns#</code> and a title. When an error is conveyed as a problem details object <a class="bib-cite" href="#RFC9457" title="Problem Details for HTTP APIs">RFC9457</a>, its <code>type</code> MUST be the error’s type URL, and its <code>title</code> SHOULD be the error’s title.</p>
 <p>A resolver that cannot reach a service it uses, such as a Bitcoin RPC service or a <a href="#cas">CAS</a> service, SHOULD raise <a href="https://www.w3.org/TR/did-resolution-1.0/#INTERNAL_ERROR"><code>INTERNAL_ERROR</code></a>. It MUST NOT raise <a href="https://www.w3.org/TR/did-resolution-1.0/#NOT_FOUND"><code>NOT_FOUND</code></a>, <a href="#missing_genesis_document"><code>MISSING_GENESIS_DOCUMENT</code></a> or <a href="#missing_update_data"><code>MISSING_UPDATE_DATA</code></a> for data that it could not look for because the service was unreachable. A <a href="#cas">CAS</a> service that takes the request was reachable, even if it finds no copy of the content or the request times out, unless it reports that it is unavailable.</p>
 <h2 id="invalid_did_update"><a class="header" href="#invalid_did_update"><code>INVALID_DID_UPDATE</code></a></h2>
 <p>An error was found in a <a href="#btcr2-update">BTCR2 Update</a> or in a <a href="#cas-announcement">CAS Announcement</a>, or when creating or applying a <a href="#btcr2-update">BTCR2 Update</a>.</p>
-<p>Refines <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_DID_DOCUMENT"><code>INVALID_DID_DOCUMENT</code></a>.</p>
+<ul>
+<li>Type: <code>https://btcr2.dev/ns#INVALID_DID_UPDATE</code></li>
+<li>Title: Invalid BTCR2 Update</li>
+<li>Refines: <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_DID_DOCUMENT"><code>INVALID_DID_DOCUMENT</code></a></li>
+</ul>
 <h2 id="invalid_signal_data"><a class="header" href="#invalid_signal_data"><code>INVALID_SIGNAL_DATA</code></a></h2>
 <p>The data for a <a href="#beacon-signal">Beacon Signal</a> does not agree with its <a href="#signal-bytes">Signal Bytes</a>. Example: an <a href="#smt-proof">SMT Proof</a> that does not verify against the <a href="#smt">SMT</a> root in the <a href="#beacon-signal">Beacon Signal</a>.</p>
-<p>Refines <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_OPTIONS"><code>INVALID_OPTIONS</code></a>.</p>
+<ul>
+<li>Type: <code>https://btcr2.dev/ns#INVALID_SIGNAL_DATA</code></li>
+<li>Title: Invalid Beacon Signal Data</li>
+<li>Refines: <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_OPTIONS"><code>INVALID_OPTIONS</code></a></li>
+</ul>
 <h2 id="late_publishing"><a class="header" href="#late_publishing"><code>LATE_PUBLISHING</code></a></h2>
 <p>An error was found when processing the full history of <a href="#btcr2-update">BTCR2 Updates</a> announced by all relevant <a href="#beacon-signal">Beacon Signals</a>. See <a href="#late-publishing-1">Late Publishing</a>.</p>
-<p>Refines <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_DID_DOCUMENT"><code>INVALID_DID_DOCUMENT</code></a>.</p>
+<ul>
+<li>Type: <code>https://btcr2.dev/ns#LATE_PUBLISHING</code></li>
+<li>Title: Late Publishing</li>
+<li>Refines: <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_DID_DOCUMENT"><code>INVALID_DID_DOCUMENT</code></a></li>
+</ul>
 <h2 id="missing_genesis_document"><a class="header" href="#missing_genesis_document"><code>MISSING_GENESIS_DOCUMENT</code></a></h2>
 <p>The <a href="#genesis-document">Genesis Document</a> is not in the <a href="#sidecar-data">Sidecar Data</a> and not available from <a href="#cas">CAS</a>.</p>
-<p>Refines <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_OPTIONS"><code>INVALID_OPTIONS</code></a>.</p>
+<ul>
+<li>Type: <code>https://btcr2.dev/ns#MISSING_GENESIS_DOCUMENT</code></li>
+<li>Title: Missing Genesis Document</li>
+<li>Refines: <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_OPTIONS"><code>INVALID_OPTIONS</code></a></li>
+</ul>
 <h2 id="missing_update_data"><a class="header" href="#missing_update_data"><code>MISSING_UPDATE_DATA</code></a></h2>
 <p>A <a href="#btcr2-update">BTCR2 Update</a> or <a href="#cas-announcement">CAS Announcement</a> that resolution needs is not in the <a href="#sidecar-data">Sidecar Data</a> and not available from <a href="#cas">CAS</a>, or an <a href="#smt-proof">SMT Proof</a> that resolution needs is not in the <a href="#sidecar-data">Sidecar Data</a>.</p>
-<p>Refines <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_OPTIONS"><code>INVALID_OPTIONS</code></a>.</p>
+<ul>
+<li>Type: <code>https://btcr2.dev/ns#MISSING_UPDATE_DATA</code></li>
+<li>Title: Missing Update Data</li>
+<li>Refines: <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_OPTIONS"><code>INVALID_OPTIONS</code></a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="appendix"><a class="header" href="#appendix">Appendix</a></h1>
 <p>The appendix contains privacy and security considerations made by the developers of this specification. This section is designed to complement the main specification and provide additional rationale, edge-case analyses, and guidance intended to help implementers understand subtle aspects of the BTCR2 design.</p>
@@ -3536,6 +3558,31 @@ details[open] .bib-expand-arrow { transform: rotate(180deg); }
 <section class="bib-abstract">
 <header class="bib-abstract-header">Abstract</header>
 <div class="bib-abstract-content">Cryptographic operations like hashing and signing need the data to be expressed in an invariant format so that the operations are reliably repeatable. One way to address this is to create a canonical representation of the data. Canonicalization also permits data to be exchanged in its original form on the "wire" while cryptographic operations performed on the canonicalized counterpart of the data in the producer and consumer endpoints generate consistent results. This document describes the JSON Canonicalization Scheme (JCS). This specification defines how to create a canonical representation of JSON data by building on the strict serialization methods for JSON primitives defined by ECMAScript, constraining JSON data to the Internet JSON (I-JSON) subset, and by using deterministic property sorting.</div>
+
+</section>
+<section class="organization">
+<h1>Organization</h1>
+
+<div>Internet Engineering Task Force</div>
+
+</section>
+</details>
+</article>
+<article class="bib-entry" id="RFC9457">
+<details data-key="RFC9457" class="ref">
+<summary class="citation">
+<span class="bib-key">RFC9457</span><span class="bib-index">21</span>
+<cite class="bib-title"><a href="https://datatracker.ietf.org/doc/html/rfc9457" target="_blank" rel="noopener noreferrer">Problem Details for HTTP APIs</a></cite>
+<div class="bib-meta">
+<span class="bib-meta-item bib-authors">Nottingham, M.; Wilde, E.; Dalal, S.</span>
+<span class="bib-meta-item bib-date" style="white-space:nowrap">— 07-2023</span>
+<span class="bib-expand-hint"><span class="bib-expand-arrow">▼</span> Abstract</span>
+</div>
+
+</summary>
+<section class="bib-abstract">
+<header class="bib-abstract-header">Abstract</header>
+<div class="bib-abstract-content">This document defines a "problem detail" to carry machine-readable details of errors in HTTP response content to avoid the need to define new error response formats for HTTP APIs.</div>
 
 </section>
 <section class="organization">
