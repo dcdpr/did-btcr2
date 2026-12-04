@@ -39,7 +39,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-41d0783e.js";
+            window.path_to_searchindex_js = "searchindex-7b75c4f8.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-222e76be.js"></script>
@@ -187,7 +187,7 @@
 <p>Each error below declares the DID Resolution error type that it refines, as the Errors section of DID Resolution v1 <a class="bib-cite" href="bibliography.html#DID-RESOLUTION" title="Decentralized Identifier Resolution (DID Resolution) v1">DID-RESOLUTION</a> allows. A binding can use the declaration to decide how to convey the error. In the HTTP(S) binding, a resolver SHOULD send the HTTP status code of the error type that the error refines.</p>
 <p>A resolver that cannot reach a service it uses, such as a Bitcoin RPC service or a <a href="./terminology.html#cas">CAS</a> service, SHOULD raise <a href="https://www.w3.org/TR/did-resolution-1.0/#INTERNAL_ERROR"><code>INTERNAL_ERROR</code></a>. It MUST NOT raise <a href="https://www.w3.org/TR/did-resolution-1.0/#NOT_FOUND"><code>NOT_FOUND</code></a>, <a href="./errors.html#missing_genesis_document"><code>MISSING_GENESIS_DOCUMENT</code></a> or <a href="./errors.html#missing_update_data"><code>MISSING_UPDATE_DATA</code></a> for data that it could not look for because the service was unreachable. A <a href="./terminology.html#cas">CAS</a> service that takes the request was reachable, even if it finds no copy of the content or the request times out, unless it reports that it is unavailable.</p>
 <h2 id="invalid_did_update"><a class="header" href="#invalid_did_update"><code>INVALID_DID_UPDATE</code></a></h2>
-<p>An error was found in a <a href="./terminology.html#btcr2-update">BTCR2 Update</a>, or when creating or applying one.</p>
+<p>An error was found in a <a href="./terminology.html#btcr2-update">BTCR2 Update</a> or in a <a href="./data-structures.html#cas-announcement">CAS Announcement</a>, or when creating or applying a <a href="./terminology.html#btcr2-update">BTCR2 Update</a>.</p>
 <p>Refines <a href="https://www.w3.org/TR/did-resolution-1.0/#INVALID_DID_DOCUMENT"><code>INVALID_DID_DOCUMENT</code></a>.</p>
 <h2 id="invalid_signal_data"><a class="header" href="#invalid_signal_data"><code>INVALID_SIGNAL_DATA</code></a></h2>
 <p>The data for a <a href="./terminology.html#beacon-signal">Beacon Signal</a> does not agree with its <a href="./terminology.html#signal-bytes">Signal Bytes</a>. Example: an <a href="./terminology.html#smt-proof">SMT Proof</a> that does not verify against the <a href="./terminology.html#smt">SMT</a> root in the <a href="./terminology.html#beacon-signal">Beacon Signal</a>.</p>
