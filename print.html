@@ -40,7 +40,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-99680bd8.js";
+            window.path_to_searchindex_js = "searchindex-1f51c66f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-222e76be.js"></script>
@@ -232,7 +232,7 @@
 </table>
 </div>
 <h2 id="publication-date"><a class="header" href="#publication-date">Publication Date</a></h2>
-<p>4 December 2026</p>
+<p>7 December 2026</p>
 <h2 id="license"><a class="header" href="#license">License</a></h2>
 <p><a href="https://github.com/dcdpr/did-btcr2/blob/main/LICENSE">Mozilla Public License Version 2.0</a></p>
 <h2 id="copyright"><a class="header" href="#copyright">Copyright</a></h2>
@@ -787,6 +787,7 @@ its meaning, which changes its hash, so every Sidecar Data field (<code>genesisD
 for <code>publicKeyJwk</code>.</p>
 <h2 id="did-document"><a class="header" href="#did-document">DID Document</a></h2>
 <p>A DID document is a map data structure defined by the DID core v1.1 specification <a class="bib-cite" href="#DID-CORE" title="Decentralized Identifiers (DIDs) v1.1">DID-CORE</a>.</p>
+<p>For this specification, a DID document’s conformance to DID Core v1.1 <a class="bib-cite" href="#DID-CORE" title="Decentralized Identifiers (DIDs) v1.1">DID-CORE</a> does not include checking a verification method or a service against the definition of its <code>type</code>. DID Core v1.1 takes both from Controlled Identifiers v1.0 <a class="bib-cite" href="#CONTROLLED-IDENTIFIERS" title="Controlled Identifiers v1.0">CONTROLLED-IDENTIFIERS</a>, which leaves the material of a verification method to the specification of its type and lets each service type add and restrict properties. A resolver checks the material only of the verification method that signs a <a href="#btcr2-signed-update">BTCR2 Signed Update</a> (<a href="#check-update-proof">Check <code>update.proof</code></a>), and applies this specification’s own rules to its beacon services (<a href="#find-beacon-signals">Find Beacon Signals</a>).</p>
 <p>The following properties MUST be included:</p>
 <ul>
 <li><code>@context</code>: A context array containing the following context URLs:
@@ -3344,7 +3345,7 @@ details[open] .bib-expand-arrow { transform: rotate(180deg); }
 <article class="bib-entry" id="BIP340">
 <details data-key="BIP340" class="ref">
 <summary class="citation">
-<span class="bib-key">BIP340</span><span class="bib-index">13</span>
+<span class="bib-key">BIP340</span><span class="bib-index">14</span>
 <cite class="bib-title"><a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" target="_blank" rel="noopener noreferrer">Schnorr Signatures for secp256k1</a></cite>
 <div class="bib-meta">
 <span class="bib-meta-item bib-authors">Pieter Wuille, Tim Ruffing, Jonas Nick</span>
@@ -3401,7 +3402,7 @@ details[open] .bib-expand-arrow { transform: rotate(180deg); }
 <article class="bib-entry" id="CONTROLLED-IDENTIFIERS">
 <details data-key="CONTROLLED-IDENTIFIERS" class="ref">
 <summary class="citation">
-<span class="bib-key">CONTROLLED-IDENTIFIERS</span><span class="bib-index">14</span>
+<span class="bib-key">CONTROLLED-IDENTIFIERS</span><span class="bib-index">12</span>
 <cite class="bib-title"><a href="https://www.w3.org/TR/cid-1.0/" target="_blank" rel="noopener noreferrer">Controlled Identifiers v1.0</a></cite>
 <div class="bib-meta">
 <span class="bib-meta-item bib-authors">Dave Longley, Markus Sabadello, Drummond Reed, Orie Steele, Christopher Allen, Manu Sporny</span>
@@ -3458,7 +3459,7 @@ details[open] .bib-expand-arrow { transform: rotate(180deg); }
 <article class="bib-entry" id="ECMA-262">
 <details data-key="ECMA-262" class="ref">
 <summary class="citation">
-<span class="bib-key">ECMA-262</span><span class="bib-index">12</span>
+<span class="bib-key">ECMA-262</span><span class="bib-index">13</span>
 <cite class="bib-title"><a href="https://262.ecma-international.org/16.0/index.html" target="_blank" rel="noopener noreferrer">ECMAScript 2025 Language Specification</a></cite>
 <div class="bib-meta">
 <span class="bib-meta-item bib-authors">International, Ecma</span>
