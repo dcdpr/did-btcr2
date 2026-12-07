@@ -51,7 +51,7 @@ The resolver:
 The resolver returns:
 
 * `didResolutionMetadata`: a [DID Resolution Metadata (data structure)] (MAY be empty).
-* `didDocument`: the final [DID document (data structure)].
+* `didDocument`: the final [DID document (data structure)] (`null` if `didDocumentMetadata.deactivated` is `true`).
 * `didDocumentMetadata`: a [DID document metadata (data structure)] with REQUIRED fields:
   * `versionId`: `current_version_id` as an ASCII string.
   * `confirmations`: `block_confirmations` as an integer. [^2]
