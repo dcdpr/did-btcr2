@@ -55,7 +55,7 @@ The resolver returns:
 * `didDocumentMetadata`: a [DID document metadata (data structure)] with REQUIRED fields:
   * `versionId`: `current_version_id` as an ASCII string.
   * `confirmations`: `block_confirmations` as an integer. [^2]
-  * `deactivated`: `current_document.deactivated`.
+  * `deactivated`: `true` if `current_document.deactivated` is `true`, otherwise `false`.
 
 [^2]: The number of confirmations for the Bitcoin block that contains the most recently applied unique update that yielded the resolved DID document. "Unique" refers to handling duplicated updates. When deduplicating, use the lowest block height to determine confirmations.
 
