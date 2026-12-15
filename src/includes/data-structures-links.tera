@@ -13,3 +13,4 @@
 [CAS Announcement (data structure)]: {{ root }}data-structures.md#cas-announcement
 [Root Capability (data structure)]: {{ root }}data-structures.md#root-capability
 [BTCR2 Context]: {{ root }}data-structures.md#btcr2-context
+[canonical base64url]: {{ root }}data-structures.md#data-structures
