@@ -174,6 +174,7 @@ hide_label="Hide"
 
 The result of the algorithm MUST be `false` if any of the following conditions are true:
 
+* A value of `id`, `nonce`, `updateId` or `collapsed`, or an entry of `hashes`, is not [canonical `base64url`][canonical base64url].
 * The proof has an `updateId`, and the decoded `updateId` is not 32 bytes.
 * The decoded `collapsed` is not 32 bytes.
 * A decoded entry of `hashes` is not 32 bytes.

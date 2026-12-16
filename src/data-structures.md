@@ -14,6 +14,8 @@ Concrete representations of these data structures MUST conform to the JSON-LD 1.
 All SHA-256 hashes {{#cite SHA256}} that appear in concrete representations of these data structures
 MUST be encoded as a string using `"base64url"` {{#cite RFC4648}} encoding without padding.
 
+A `base64url` value in these data structures is canonical if it is the `base64url` encoding, without padding, of some sequence of bytes ({{#cite RFC4648}} Section 3.5). So a value that contains `=`, a character outside the `base64url` alphabet, or non-zero pad bits is not canonical.
+
 
 ## BTCR2 Context { #btcr2-context }
 

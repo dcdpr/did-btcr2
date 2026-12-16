@@ -79,7 +79,7 @@ raised while decoding.
 - Hash each [CAS Announcement (data structure)] in `sidecar.casUpdates` with the [JSON Document Hashing] algorithm and build a map from hash to announcement (`cas_lookup_table`).
 - Build a map from `sidecar.smtProofs` keyed by the decoded bytes of proof `id` (`smt_lookup_table`).
 
-Whether or not it builds `smt_lookup_table`, the resolver MUST ignore a proof in `sidecar.smtProofs` whose `id` has non-zero pad bits ({{#cite RFC4648}} Section 3.5).
+Whether or not it builds `smt_lookup_table`, the resolver MUST ignore a proof in `sidecar.smtProofs` whose `id` is not [canonical `base64url`][canonical base64url].
 
 If `genesis_bytes` is a SHA-256 hash:
 
@@ -171,7 +171,7 @@ For each transaction found:
 
 Treat [Signal Bytes] as `map_update_hash`. Look up `map_update_hash` in `cas_lookup_table` to retrieve a [CAS Announcement (data structure)]. If the [CAS Announcement (data structure)] is not in `cas_lookup_table`, retrieve it from [CAS] using `map_update_hash` as described in [BTCR2 Update Data Distribution]. Raise a [`MISSING_UPDATE_DATA`] error if the announcement is not in `cas_lookup_table` and not available from [CAS]. The announcement is not available from [CAS] if the hash of the retrieved content is not equal to `map_update_hash` ([BTCR2 Update Data Distribution]).
 
-Raise an [`INVALID_DID_UPDATE`] error if the announcement is not a JSON object. If the announcement has no entry for `did`, the [Beacon Signal] announces no update for `did`. Otherwise the entry is the hash of the update, encoded as `base64url` {{#cite RFC4648}} without padding. Raise an [`INVALID_DID_UPDATE`] error if the entry is not a string, is not `base64url` encoded without padding, or does not decode to 32 bytes. Read the decoded value as `update_hash`.
+Raise an [`INVALID_DID_UPDATE`] error if the announcement is not a JSON object. If the announcement has no entry for `did`, the [Beacon Signal] announces no update for `did`. Otherwise the entry is the hash of the update, encoded as `base64url` {{#cite RFC4648}} without padding. Raise an [`INVALID_DID_UPDATE`] error if the entry is not a string, is not [canonical `base64url`][canonical base64url], or does not decode to 32 bytes. Read the decoded value as `update_hash`.
 
 
 ### Process SMT Beacon { #process-smt-beacon }
@@ -229,7 +229,7 @@ Create `unsigned_update` by removing the `proof` property from `update`. Hash `u
 
 ### Apply `update` { #apply-update }
 
-Hash `current_document` with the [JSON Document Hashing] algorithm. Raise an [`INVALID_DID_UPDATE`] error if the result does not match the decoded `update.sourceHash`.
+Hash `current_document` with the [JSON Document Hashing] algorithm. Raise an [`INVALID_DID_UPDATE`] error if `update.sourceHash` is not [canonical `base64url`][canonical base64url], or if the result does not match the decoded `update.sourceHash`.
 
 [Check `update.proof`](#check-update-proof).
 
@@ -237,7 +237,7 @@ Apply the `update.patch` JSON Patch {{#cite RFC6902}} to `current_document`. Rai
 
 Verify that `current_document` conforms to DID Core v1.1 {{#cite DID-CORE}} and that `current_document.id` equals `did`. Otherwise raise [`INVALID_DID_UPDATE`].
 
-Hash the patched `current_document` with the [JSON Document Hashing] algorithm. Raise an [`INVALID_DID_UPDATE`] error if the result does not match the decoded `update.targetHash`.
+Hash the patched `current_document` with the [JSON Document Hashing] algorithm. Raise an [`INVALID_DID_UPDATE`] error if `update.targetHash` is not [canonical `base64url`][canonical base64url], or if the result does not match the decoded `update.targetHash`.
 
 Create `unsigned_update` by removing the `proof` property from `update`, hash it with the [JSON Document Hashing] algorithm, and append the hash to `update_hash_history`. 
 
