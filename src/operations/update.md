@@ -134,6 +134,8 @@ Implementations SHOULD verify `update.proof` before they announce the update. Us
 
 [BTCR2 Signed Updates][BTCR2 Signed Update] are announced to the Bitcoin blockchain depending on the [Beacon Type].
 
+A DID controller that announces an update through more than one [BTCR2 Beacon] SHOULD announce the same [BTCR2 Signed Update], with the same `proof`, through each one. If two [BTCR2 Signed Updates][BTCR2 Signed Update] with the same `targetVersionId` differ, even only in `proof`, and are announced in the same Bitcoin block, resolution can fail with [`CONFLICTING_UPDATES`] (see [Process Next Update](resolve.md#process-next-update)).
+
 
 ### Announcing to a Singleton Beacon
 
