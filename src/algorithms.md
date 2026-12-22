@@ -22,22 +22,24 @@ The `network_name` value declares which Bitcoin network anchors the identifier. 
 
 ### Table 1: Network Values { #network-values }
 
-| `network_name`   | `network_value` |
-|:-----------------|:----------------|
-| `bitcoin`        | `0`             |
-| `signet`         | `1`             |
-| `regtest`        | `2`             |
-| `testnet3`       | `3`             |
-| `testnet4`       | `4`             |
-| `mutinynet`      | `5`             |
-| Reserved         | `6`..`11`       |
-| Custom networks  | `12`..`15`      |
+| `network_name`   | `network_value` | Bech32 / Bech32m HRP | P2PKH version | P2SH version |
+|:-----------------|:----------------|:---------------------|:--------------|:-------------|
+| `bitcoin`        | `0`             | `bc`                 | `0x00`        | `0x05`       |
+| `signet`         | `1`             | `tb`                 | `0x6f`        | `0xc4`       |
+| `regtest`        | `2`             | `bcrt`               | `0x6f`        | `0xc4`       |
+| `testnet3`       | `3`             | `tb`                 | `0x6f`        | `0xc4`       |
+| `testnet4`       | `4`             | `tb`                 | `0x6f`        | `0xc4`       |
+| `mutinynet`      | `5`             | `tb`                 | `0x6f`        | `0xc4`       |
+| Reserved         | `6`..`11`       |                      |               |              |
+| Custom networks  | `12`..`15`      |                      |               |              |
+
+The last three columns are the address prefixes of each network: the human-readable part of a Bech32 {{#cite BIP173}} or Bech32m {{#cite BIP350}} address, and the version byte of a Base58Check P2PKH or P2SH address. The address prefixes of a custom network are part of its mutual agreement (below).
 
 `Reserved` network values MUST NOT be encoded until this specification assigns them.
 
 A `Custom networks` value allows any user to stand up a custom network and create **did:btcr2** identifiers on it. Anyone encountering such an identifier has to know the details of the network (e.g., the challenge and seed nodes for a custom signet) to use it. This means:
 
-* The interpretation of a custom value is by mutual agreement between the parties issuing **did:btcr2** identifiers and those resolving them.
+* The interpretation of a custom value, including its address prefixes, is by mutual agreement between the parties issuing **did:btcr2** identifiers and those resolving them.
 * Other users may use the same value, and their **did:btcr2** identifiers will **not** be interoperable in each other's networks.
 
 Introduce `btcr2_version` as `version_number - 1` (i.e., `0`). Combine `btcr2_version` in the low [^1] nibble and `network_value` in the high [^1] nibble into a single byte value.
