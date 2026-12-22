@@ -193,7 +193,7 @@ Verify `smt_proof` with the [SMT Proof Verification] algorithm. Raise an [`INVAL
     * Otherwise, raise a [`NOT_FOUND`] error if `resolutionOptions.versionId` is provided.
     * Otherwise, resolve `current_document` as `didDocument`.
 4. Sort `updates` by [BTCR2 Signed Update (data structure)] `targetVersionId` (ascending) with the tuple's block height as a tiebreaker. Remove the first tuple from `updates`.
-5. If `current_document` has no [BTCR2 Beacon] with the tuple's [Beacon Address], ignore the tuple. Continue with the next tuple.
+5. If `current_document` has no [BTCR2 Beacon] with the tuple's [Beacon Address], ignore the tuple. Process Next Update ends without applying an update.
 6. If the tuple's `targetVersionId` is `current_version_id + 1`, remove from `updates` each other tuple with the same `targetVersionId` and block height (a tied tuple). Raise a [`CONFLICTING_UPDATES`] error if any tied tuple meets both of the following conditions: [^4]
     * `current_document` has a [BTCR2 Beacon] with the tied tuple's [Beacon Address].
     * The [JSON Document Hashing] algorithm gives a different hash for the tied tuple's [BTCR2 Signed Update (data structure)] than for the tuple's.
