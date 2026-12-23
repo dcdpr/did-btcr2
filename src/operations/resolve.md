@@ -77,7 +77,7 @@ raised while decoding.
 
 - Hash each [BTCR2 Signed Update (data structure)] in `sidecar.updates` with the [JSON Document Hashing] algorithm and build a map from hash to update (`update_lookup_table`).
 - Hash each [CAS Announcement (data structure)] in `sidecar.casUpdates` with the [JSON Document Hashing] algorithm and build a map from hash to announcement (`cas_lookup_table`).
-- Build a map from `sidecar.smtProofs` keyed by the decoded bytes of proof `id` (`smt_lookup_table`).
+- Build a map from the decoded bytes of proof `id` to the list of proofs in `sidecar.smtProofs` with that `id` (`smt_lookup_table`).
 
 Whether or not it builds `smt_lookup_table`, the resolver MUST ignore a proof in `sidecar.smtProofs` whose `id` has non-zero pad bits ({{#cite RFC4648}} Section 3.5).
 
@@ -176,9 +176,11 @@ Raise an [`INVALID_DID_UPDATE`] error if the announcement is not a JSON object. 
 
 ### Process SMT Beacon { #process-smt-beacon }
 
-Treat [Signal Bytes] as `smt_root`. Look up `smt_root` in `smt_lookup_table` to retrieve an [SMT Proof (data structure)] as `smt_proof`. Raise a [`MISSING_UPDATE_DATA`] error if `smt_lookup_table` has no entry for `smt_root`. Raise an [`INVALID_SIGNAL_DATA`] error if the decoded `id` of `smt_proof` is not equal to `smt_root`.
+Treat [Signal Bytes] as `smt_root`. Look up `smt_root` in `smt_lookup_table` to retrieve each [SMT Proof (data structure)] whose decoded `id` is equal to `smt_root`. Raise a [`MISSING_UPDATE_DATA`] error if there is none.
 
-Verify `smt_proof` with the [SMT Proof Verification] algorithm. Raise an [`INVALID_SIGNAL_DATA`] error if the result of the algorithm is `false`. If `smt_proof` has an `updateId`, use the decoded `updateId` as `update_hash`. If `smt_proof` has no `updateId`, the [Beacon Signal] announces no update for `did`.
+Try these proofs with the [SMT Proof Verification] algorithm until the result is `true` for one of them, and use that proof as `smt_proof`. Raise an [`INVALID_SIGNAL_DATA`] error if the result is `false` for all of them. The order in which the resolver tries the proofs does not change the result of resolution, because all proofs that verify for one `did` and one `smt_root` have the same `nonce` and `updateId`.
+
+If `smt_proof` has an `updateId`, use the decoded `updateId` as `update_hash`. If `smt_proof` has no `updateId`, the [Beacon Signal] announces no update for `did`.
 
 
 ## Process Next Update { #process-next-update }

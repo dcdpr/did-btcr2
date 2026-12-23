@@ -120,7 +120,8 @@ To use Merkle trees to signal commitments in [BTCR2 Beacons][BTCR2 Beacon]:
     * This produces a data structure with lots of unused leaves, making it a [Sparse Merkle Tree].
 * The value at a leaf node is one of four values that the [SMT Proof Verification] algorithm specifies. The DID controller selects the value for that index in that signal: a `nonce` or no `nonce`, and an update or no update. The `nonce` is an OPTIONAL 256-bit value that is unique for each DID and each signal.
     * With a `nonce`, other parties (aggregators, other DID controllers, verifiers) cannot know if there is an update, or its contents. Only the DID controller can tell them. The DID controller keeps one `nonce` for each index and each signal for the life of the DID. If the DID controller does not have the `nonce`, the [SMT Proof] of that signal cannot be verified.
-    * Without a `nonce`, all parties know if there is an update. If the update is on [CAS], all parties can also retrieve its contents, because the leaf value is the retrieval key.
+    * Without a `nonce`, other parties can know if there is an update, because an index with no update is empty. A party that has the update can also calculate its leaf value and confirm that the signal announces it. The leaf value is a hash of the `updateId`, so the [Aggregation Service] cannot use it to retrieve the update from [CAS]. A resolver retrieves the update with the `updateId` in the [SMT Proof].
+    * For a non-empty leaf, the first byte of the hash input is a tag (`0x01`, `0x02` or `0x03`) that identifies the fields in the leaf value. The hash input of a non-empty leaf is thus 33 or 65 bytes, and the hash input of an empty leaf, and of every other node, is 64 bytes.
     * The inner hash `hash(nonce)` is 32 bytes for a `nonce` of any length. Thus [SMT Proof Verification] accepts a `nonce` of any length.
     * [SMT Proof Verification] rejects an `updateId` that is not 32 bytes.
     * [SMT Proof Verification] rejects a proof that lists an empty sibling in `hashes`.
@@ -129,7 +130,7 @@ To use Merkle trees to signal commitments in [BTCR2 Beacons][BTCR2 Beacon]:
     * Because the cached zero values are known to every verifier, the empty siblings along a path are not transmitted in an [SMT Proof]; only the non-empty sibling hashes are sent, and the `collapsed` bitmap marks the positions where a cached zero is substituted. Accounting for every hash operation in this way is what makes the tree "optimized" while ensuring a single set of values cannot produce more than one valid path to the root.
 * The only thing published in the [Beacon Signal] is the root hash (the Merkle root).
 
-Throughout this appendix, `hash()` denotes SHA-256 {{#cite SHA256}} over a byte sequence. The byte sequence has no length limit. The `+` operator concatenates two 32-byte values into one 64-byte value. The values carried in an [SMT Proof (data structure)] (`id`, `nonce`, `updateId`, `collapsed`, and the entries of `hashes`) are `base64url` {{#cite RFC4648}} encoded without padding and MUST be decoded to their raw bytes before being used in these operations; the quoted `Hash …` and `Nonce …` labels in the example below stand in for those decoded byte values.
+Throughout this appendix, `hash()` denotes SHA-256 {{#cite SHA256}} over a byte sequence. The byte sequence has no length limit. The `+` operator concatenates byte sequences in the order given. `0x01`, `0x02` and `0x03` each denote one byte with that value. The values carried in an [SMT Proof (data structure)] (`id`, `nonce`, `updateId`, `collapsed`, and the entries of `hashes`) are `base64url` {{#cite RFC4648}} encoded without padding and MUST be decoded to their raw bytes before being used in these operations; the quoted `Hash …` and `Nonce …` labels in the example below stand in for those decoded byte values.
 
 Let's assume that indexes 0 (`0000`), 2 (`0010`), 5 (`0101`), 9 (`1001`), 13 (`1101`), and 14 (`1110`) have DIDs associated with them; and a signal includes updates for DIDs 2, 9, and 13 and non-updates for all others.
 
@@ -177,17 +178,17 @@ flowchart TD
     *hash(Hash 1110 + z0)*`"]:::nodeHash
 
     Hash000 --> Hash0000["`Hash 0000
-    *hash(hash(Nonce 0000))*`"]:::leafHash
+    *hash(0x02 + hash(Nonce 0000))*`"]:::leafHash
     Hash001 --> Hash0010["`Hash 0010
-    *hash(hash(Nonce 0010) + hash(Data Block 0010))*`"]:::leafHash
+    *hash(0x03 + hash(Nonce 0010) + hash(Data Block 0010))*`"]:::leafHash
     Hash010 --> Hash0101["`Hash 0101
-    *hash(hash(Nonce 0101))*`"]:::leafHash
+    *hash(0x02 + hash(Nonce 0101))*`"]:::leafHash
     Hash100 --> Hash1001["`Hash 1001
-    *hash(hash(Nonce 1001) + hash(Data Block 1001))*`"]:::leafHash
+    *hash(0x03 + hash(Nonce 1001) + hash(Data Block 1001))*`"]:::leafHash
     Hash110 --> Hash1101["`Hash 1101
-    *hash(hash(Nonce 1101) + hash(Data Block 1101))*`"]:::leafHash
+    *hash(0x03 + hash(Nonce 1101) + hash(Data Block 1101))*`"]:::leafHash
     Hash111 --> Hash1110["`Hash 1110
-    *hash(hash(Nonce 1110))*`"]:::leafHash
+    *hash(0x02 + hash(Nonce 1110))*`"]:::leafHash
 
     Hash0010 --> DataBlock0010[("Data Block 0010")]:::dataBlock
     Hash1001 --> DataBlock1001[("Data Block 1001")]:::dataBlock
@@ -198,7 +199,7 @@ The DID controller has to prove that there is either an update or a non-update i
 
 Assuming that the DID of interest is at index 13 (`int(hash(did)) == int(1101) == 13`), the [Aggregation Service] (the party responsible for constructing the [Sparse Merkle Tree]) must provide the DID controller with the `collapsed` bitmap for the path above leaf node 13 and the hashes of the non-empty peers along that path (the empty peers are recovered from the cached zeros).
 
-The [Aggregation Service] has the full [Sparse Merkle Tree] and can construct [SMT Proofs][SMT Proof]. DID controllers request the [SMT Proofs][SMT Proof] from the [Aggregation Service] and give them to verifiers. This is an example proof for the four-level tree above. Its values are labels, not bytes. [SMT Proof (data structure)] shows proofs of the 256-level tree with correct byte values.
+The [Aggregation Service] has the full [Sparse Merkle Tree], so it can give each DID controller the `id`, `collapsed` and `hashes` of their [SMT Proof]. It has only the leaf value, which is a hash, so the DID controller adds the `nonce` and the `updateId` that they used, and gives the complete [SMT Proof] to verifiers. This is an example proof for the four-level tree above. Its values are labels, not bytes. [SMT Proof (data structure)] shows proofs of the 256-level tree with correct byte values.
 
 
 ```json
@@ -220,7 +221,7 @@ With an [SMT Proof], the verifier has everything necessary to verify that the [B
 ```javascript
 index = int(hash(did)) // 1101
 
-candidateHash = hash(hash(proof.nonce) + proof.updateId)
+candidateHash = hash(0x03 + hash(proof.nonce) + proof.updateId)
 
 // First collapsed bit from right is 1, so the sibling subtree is empty;
 // substitute the cached zero for this height. A hash is still performed.

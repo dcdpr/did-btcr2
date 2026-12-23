@@ -142,7 +142,7 @@ Example output:
 
 To verify the inclusion or non-inclusion of a DID in the [SMT Proof], perform the following steps:
 
-Throughout this section, `hash()` denotes SHA-256 {{#cite SHA256}} over a byte sequence. The byte sequence has no length limit. `hash(did)` denotes `hash()` over the UTF-8 bytes of the DID string. `concat()` (equivalently, the `+` operator) concatenates two 32-byte values into one 64-byte value. `0` denotes 32 zero bytes.
+Throughout this section, `hash()` denotes SHA-256 {{#cite SHA256}} over a byte sequence. The byte sequence has no length limit. `hash(did)` denotes `hash()` over the UTF-8 bytes of the DID string. `concat()` (equivalently, the `+` operator) concatenates byte sequences in the order given. `0` denotes 32 zero bytes. `0x01`, `0x02` and `0x03` each denote one byte with that value.
 
 `bitAt(i)` of a 32-byte value counts from left to right. `bitAt(0)` is the most significant bit of the first byte. `bitAt(255)` is the least significant bit of the last byte. The `base64url` {{#cite RFC4648}} encoded fields of an [SMT Proof (data structure)] (`id`, `nonce`, `updateId`, `collapsed`, and the entries of `hashes`) MUST be decoded to their raw bytes before being used in any of these operations.
 
@@ -182,10 +182,12 @@ The result of the algorithm MUST be `false` if any of the following conditions a
 
 The OPTIONAL fields `nonce` and `updateId` of the [SMT Proof (data structure)] select the leaf value of the index of `did`. The DID controller selects the fields for each index and each [Beacon Signal]:
 
-* `nonce` and `updateId`: `hash(hash(nonce) + updateId)`. The [Beacon Signal] announces the update.
-* `nonce` only: `hash(hash(nonce))`. The [Beacon Signal] announces no update.
-* `updateId` only: `updateId`. The [Beacon Signal] announces the update.
+* `nonce` and `updateId`: `hash(0x03 + hash(nonce) + updateId)`. The [Beacon Signal] announces the update.
+* `nonce` only: `hash(0x02 + hash(nonce))`. The [Beacon Signal] announces no update.
+* `updateId` only: `hash(0x01 + updateId)`. The [Beacon Signal] announces the update.
 * No `nonce` and no `updateId`: `cachedZero[0]`, the value of an empty leaf. The [Beacon Signal] announces no update, and the index is empty.
+
+For a non-empty leaf, the first byte of the hash input, `0x01`, `0x02` or `0x03`, is a tag that identifies the fields in the leaf value. Without the tags, different proof fields could produce the same leaf value. With the tags, two proofs with a different `nonce` or `updateId` cannot both verify for one `did` and one `id`, unless they give a SHA-256 collision.
 
 The [SMT Proof (data structure)] is verified by walking the tree starting from the leaf value to the root `proof.id`. Walking the tree means hashing sibling hashes from `proof.hashes` concatenated with a candidate hash to construct each node value. Each bit within the leaf node index (given by `hash(did)`) selects the side of the candidate hash: `0` for left, `1` for right. The sibling hash is on the other side. The walk starts at the leaf with `bitAt(255)` and stops at the root with `bitAt(0)`.
 
@@ -209,10 +211,10 @@ if proof.hashes.len() + proof.collapsed.count_ones() != 256 {
 }
 
 let candidateHash = match (proof.nonce, proof.updateId) {
-  (Some(nonce), Some(updateId)) => hash(concat(hash(nonce), updateId)),  // update, private
-  (Some(nonce), None)           => hash(hash(nonce)),                    // no update, private
-  (None,        Some(updateId)) => updateId,                             // update, public
-  (None,        None)           => cachedZero[0],                        // empty index
+  (Some(nonce), Some(updateId)) => hash(concat(0x03, hash(nonce), updateId)),  // update, private
+  (Some(nonce), None)           => hash(concat(0x02, hash(nonce))),            // no update, private
+  (None,        Some(updateId)) => hash(concat(0x01, updateId)),               // update, public
+  (None,        None)           => cachedZero[0],                              // empty index
 };
 
 let index = hash(did);

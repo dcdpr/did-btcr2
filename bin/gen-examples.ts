@@ -12,10 +12,10 @@
  * recomputed before anything is written, so a run that succeeds has verified the corpus
  * rather than just serialized it. Where the implementation has not caught up to
  * the specification, the specification wins and the difference is marked GAP.
- * There are two. GAP 2 is one theme, the order of JSON properties, and it
+ * There are three. GAP 2 is one theme, the order of JSON properties, and it
  * appears at three sites. JCS sorts member names, so property order never
  * changes a hash; the reorder only makes the committed files read in the order
- * the specification lists.
+ * the specification lists. GAP 3 is the tag byte of the SMT leaf values.
  *
  * Runs are reproducible: secret keys are SHA-256 of their seed string and BIP340
  * aux_rand is SHA-256 of a per-signature label. Changing either changes every
@@ -83,7 +83,8 @@ type Json = any;
 
 const base64url = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64url');
 
-const sha256 = (text: string) => new Uint8Array(createHash('sha256').update(text, 'utf8').digest());
+/** SHA-256 of bytes, or of the UTF-8 bytes of a string. */
+const sha256 = (data: string | Uint8Array) => new Uint8Array(createHash('sha256').update(data).digest());
 
 const seedKey = (seed: string) => api.crypto.keypair.fromSecret(sha256(seed));
 
@@ -411,16 +412,56 @@ const nonces = Object.fromEntries(
 ) as Record<keyof typeof NONCE_SEEDS, Uint8Array>;
 
 type Submission = { did: string; nonce?: Uint8Array; updateId?: string };
+type SmtProof = { id: string; nonce?: string; updateId?: string; collapsed: string; hashes: string[] };
 
-/** Builds the tree for one signal and serializes the proof of `did`. */
-function smtProof(signal: Submission[], did: string) {
-  const tree = api.smt.build(signal.map((s) => ({
-    did: s.did,
-    ...(s.nonce ? { nonce: base64url(s.nonce) } : {}),
-    ...(s.updateId ? { updateId: s.updateId } : {}),
-  })));
-  const proof = tree.proof(did);
-  if (!api.smt.verify(proof, did)) throw new Error(`generated SMT proof for ${did} failed verification`);
+/**
+ * GAP 3 (SMT leaf tags). SMT Proof Verification puts a tag byte before the fields
+ * of a leaf, and `@did-btcr2/api` 0.32.0 does not. That version uses an `updateId`
+ * with no `nonce` as the leaf value itself, so this script passes the tagged leaf
+ * value in that field. The implementation still builds the tree and checks the
+ * path. An index with no fields stays empty, so it has no leaf value here.
+ */
+function taggedLeaf({ nonce, updateId }: Omit<Submission, 'did'>): string | undefined {
+  const leaf = (tag: number, ...fields: Uint8Array[]) =>
+    base64url(sha256(Buffer.concat([Buffer.of(tag), ...fields])));
+  const update = updateId === undefined ? undefined : Buffer.from(updateId, 'base64url');
+  // The implementation sees only the leaf value, so it cannot check this length.
+  if (update && update.length !== 32) {
+    throw new Error(`updateId "${updateId}" decodes to ${update.length} bytes, not 32`);
+  }
+  if (nonce && update) return leaf(0x03, sha256(nonce), update);
+  if (nonce) return leaf(0x02, sha256(nonce));
+  if (update) return leaf(0x01, update);
+  return undefined;
+}
+
+/** Verifies a proof as the corpus emits it: the leaf value comes from the fields of the proof. */
+function verifySmtProof({ id, nonce, updateId, collapsed, hashes }: SmtProof, did: string): boolean {
+  const value = taggedLeaf({
+    nonce: nonce === undefined ? undefined : Buffer.from(nonce, 'base64url'),
+    updateId,
+  });
+  return api.smt.verify({ id, ...(value ? { updateId: value } : {}), collapsed, hashes }, did);
+}
+
+/** Builds the tree for one signal, and serializes and verifies the proof of `did`. */
+function smtProof(signal: Submission[], did: string): SmtProof {
+  const tree = api.smt.build(signal.map((s) => {
+    const value = taggedLeaf(s);
+    return { did: s.did, ...(value ? { updateId: value } : {}) };
+  }));
+  const { id, collapsed, hashes } = tree.proof(did);
+
+  // The proof carries the fields of the submission, not the leaf value.
+  const own = signal.find((s) => s.did === did);
+  const proof: SmtProof = {
+    id,
+    ...(own?.nonce ? { nonce: base64url(own.nonce) } : {}),
+    ...(own?.updateId ? { updateId: own.updateId } : {}),
+    collapsed,
+    hashes,
+  };
+  if (!verifySmtProof(proof, did)) throw new Error(`generated SMT proof for ${did} failed verification`);
   return proof;
 }
 
