@@ -26,7 +26,7 @@ An error was found in a [BTCR2 Update] or in a [CAS Announcement][CAS Announceme
 
 ## `INVALID_SIGNAL_DATA` { #invalid_signal_data }
 
-The data for a [Beacon Signal] does not agree with its [Signal Bytes]. Example: an [SMT Proof] that does not verify against the [SMT] root in the [Beacon Signal].
+The data for a [Beacon Signal] does not agree with its [Signal Bytes]. Example: the [Sidecar Data] has one or more [SMT Proofs][SMT Proof] for the [SMT] root in the [Beacon Signal], but none of them verifies.
 
 - Type: `https://btcr2.dev/ns#INVALID_SIGNAL_DATA`
 - Title: Invalid Beacon Signal Data

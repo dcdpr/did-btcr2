@@ -276,7 +276,7 @@ The [Sidecar Data] contains optional properties:
   if the DID being resolved has ever had a published [BTCR2 Update].
 - `casUpdates`: OPTIONAL array of [CAS Announcements][CAS Announcement (data structure)]. It is REQUIRED
   if the DID being resolved has used a [CAS Beacon] to publish a [BTCR2 Update].
-- `smtProofs`: OPTIONAL array of [SMT Proofs][SMT Proof (data structure)]. It MUST contain one [SMT Proof (data structure)] for each [Beacon Signal] of an [SMT Beacon] that [Find Beacon Signals](operations/resolve.md#find-beacon-signals) finds. The DID controller keeps each [SMT Proof (data structure)] for the life of the DID.
+- `smtProofs`: OPTIONAL array of [SMT Proofs][SMT Proof (data structure)]. It MUST contain at least one [SMT Proof (data structure)] for each [Beacon Signal] of an [SMT Beacon] that [Find Beacon Signals](operations/resolve.md#find-beacon-signals) finds. The DID controller keeps each [SMT Proof (data structure)] for the life of the DID.
 
 {% set hide_text = `` %}
 {% set ex_sidecar_data =

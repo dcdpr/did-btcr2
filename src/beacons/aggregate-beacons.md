@@ -77,10 +77,10 @@ All [Aggregation Participants][Aggregation Participant] must be made aware of ea
     * `didIndex`: The SHA-256 hash of the DID to be updated;
     * `updateHash`:
         * If there is an update:
-            * If a `nonce` is used: `hash(hash(nonce) + updateId)`
-            * If a `nonce` is not used: `updateId`
+            * If a `nonce` is used: `hash(0x03 + hash(nonce) + updateId)`
+            * If a `nonce` is not used: `hash(0x01 + updateId)`
         * If there is not an update:
-            * If a `nonce` is used: `hash(hash(nonce))`
+            * If a `nonce` is used: `hash(0x02 + hash(nonce))`
             * If a `nonce` is not used: no value, the index stays empty and its leaf value is `cachedZero[0]`
     * Participants MUST persist their `nonce` values.
     * MuSig2 Nonce: A MuSig2 nonce constructed according to the nonce generation algorithm specified in {{#cite BIP327}}.
@@ -97,7 +97,7 @@ Aggregation of updates into a [Beacon Signal] depends on the type of [BTCR2 Beac
 
 * For [CAS Beacons][CAS Beacon], the [Aggregation Service] creates a [Beacon Announcement Map] that maps [Aggregation Participant]-provided indexes to [BTCR2 Update Announcements][BTCR2 Update Announcement]. The [Signal Bytes] included in a [CAS Beacon] Signal is the SHA-256 hash of the [Beacon Announcement Map].
 
-* For [SMT Beacons][SMT Beacon], the [Aggregation Service] constructs a [Sparse Merkle Tree] (SMT) whose leaves pair each registered index with the value submitted for that index. Every registered index MUST appear as a leaf. After constructing the [SMT], the [Aggregation Service] optimizes the tree and generates [SMT Proofs][SMT Proof] for each index to share with the corresponding [Aggregation Participant]. The [Signal Bytes] of an [SMT Beacon] Signal is the 32 byte [SMT] root.
+* For [SMT Beacons][SMT Beacon], the [Aggregation Service] constructs a [Sparse Merkle Tree] (SMT) whose leaves pair each registered index with the value submitted for that index. Every registered index MUST appear as a leaf. After constructing the [SMT], the [Aggregation Service] optimizes the tree and generates the `id`, `collapsed` and `hashes` of the [SMT Proof (data structure)] for each index to share with the corresponding [Aggregation Participant]. The [Aggregation Service] cannot supply the `nonce` or the `updateId`, because the value submitted for an index is a hash of them. The [Signal Bytes] of an [SMT Beacon] Signal is the 32 byte [SMT] root.
 
 For a [CAS Beacon], the request signal confirmation message contains:
 
@@ -107,7 +107,7 @@ For a [CAS Beacon], the request signal confirmation message contains:
 
 For an [SMT Beacon], the request signal confirmation message contains:
 
-* An [SMT Proof] for each index belonging to the [Aggregation Participant];
+* The `id`, `collapsed` and `hashes` of the [SMT Proof (data structure)] for each index belonging to the [Aggregation Participant];
 * The [Unsigned Beacon Signal]; and
 * The MuSig2 aggregated nonce.
 
@@ -117,7 +117,7 @@ The [Aggregation Participant] must validate the contents of the [Beacon Signal] 
 
 * For a [CAS Beacon], the [Aggregation Participant] checks that every registered index appears only when a [BTCR2 Update] was submitted and that each mapped value matches the [BTCR2 Update Announcements][BTCR2 Update Announcement] they submitted. [Aggregation Participants][Aggregation Participant] MUST also check that the [Signal Bytes] of the [Beacon Signal] contains the SHA-256 hash of the [Beacon Announcement Map].
 
-* For an [SMT Beacon], the [Aggregation Participant] validates that all the indexes registered with the [Aggregation Service] have [SMT Proofs][SMT Proof] and that the [SMT Proofs][SMT Proof] are valid proofs of the values they submitted to the [Aggregation Service]. The [Signal Bytes] in the [Beacon Signal] MUST be used as the [SMT] root to verify these proofs.
+* For an [SMT Beacon], the [Aggregation Participant] completes the [SMT Proof] of each index that they registered with the [Aggregation Service]. They add the `nonce` and the `updateId` from which they calculated the submitted value, and omit a field that they did not use. They then validate that every registered index has an [SMT Proof] and that each [SMT Proof] verifies with the [SMT Proof Verification] algorithm. The [Signal Bytes] in the [Beacon Signal] MUST be used as the [SMT] root to verify these proofs.
 
 Once the [Aggregation Participant] is satisfied that the [Beacon Signal] only announces the [BTCR2 Updates][BTCR2 Update] they submitted for DIDs they control, they partially sign the Bitcoin transaction according to the signing algorithm specified in {{#cite BIP327}}. [Aggregation Participants][Aggregation Participant] use the private key that matches the public key they provided when joining the [Aggregation Cohort] and the MuSig2 aggregated nonce provided by the [Aggregation Service]. Finally, [Aggregation Participants][Aggregation Participant] return the partially signed Bitcoin transaction to the [Aggregation Service], confirming the [Beacon Signal].
 
