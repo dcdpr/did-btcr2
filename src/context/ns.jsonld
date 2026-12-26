@@ -97,6 +97,13 @@
       "seeAlso": "https://dcdpr.github.io/did-btcr2/data-structures.html#sidecar-data"
     },
     {
+      "id": "https://btcr2.dev/ns#CONFLICTING_UPDATES",
+      "type": "rdfs:Class",
+      "label": "Conflicting BTCR2 Updates",
+      "isDefinedBy": "https://btcr2.dev/ns",
+      "seeAlso": "https://dcdpr.github.io/did-btcr2/errors.html#conflicting_updates"
+    },
+    {
       "id": "https://btcr2.dev/ns#INVALID_DID_UPDATE",
       "type": "rdfs:Class",
       "label": "Invalid BTCR2 Update",

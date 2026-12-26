@@ -16,6 +16,14 @@ Each error below also has a type URL in the namespace `https://btcr2.dev/ns#` an
 A resolver that cannot reach a service it uses, such as a Bitcoin RPC service or a [CAS] service, SHOULD raise [`INTERNAL_ERROR`]. It MUST NOT raise [`NOT_FOUND`], [`MISSING_GENESIS_DOCUMENT`] or [`MISSING_UPDATE_DATA`] for data that it could not look for because the service was unreachable. A [CAS] service that takes the request was reachable, even if it finds no copy of the content or the request times out, unless it reports that it is unavailable.
 
 
+## `CONFLICTING_UPDATES` { #conflicting_updates }
+
+[BTCR2 Beacons][BTCR2 Beacon] of the current DID document announced different [BTCR2 Signed Updates][BTCR2 Signed Update] for the next version in the same Bitcoin block. See [Process Next Update](operations/resolve.md#process-next-update).
+
+- Type: `https://btcr2.dev/ns#CONFLICTING_UPDATES`
+- Title: Conflicting BTCR2 Updates
+- Refines: [`INVALID_DID_DOCUMENT`]
+
 ## `INVALID_DID_UPDATE` { #invalid_did_update }
 
 An error was found in a [BTCR2 Update] or in a [CAS Announcement][CAS Announcement (data structure)], or when creating or applying a [BTCR2 Update].

@@ -193,17 +193,22 @@ Verify `smt_proof` with the [SMT Proof Verification] algorithm. Raise an [`INVAL
     * Otherwise, raise a [`NOT_FOUND`] error if `resolutionOptions.versionId` is provided.
     * Otherwise, resolve `current_document` as `didDocument`.
 4. Sort `updates` by [BTCR2 Signed Update (data structure)] `targetVersionId` (ascending) with the tuple's block height as a tiebreaker. Remove the first tuple from `updates`.
-5. If `current_document` has no [BTCR2 Beacon] with the tuple's [Beacon Address], ignore the tuple. Continue with the next tuple.
-6. Copy `current_document`, `current_version_id`, `block_confirmations` and `block_mediantime` to `requested_state` if all of the following conditions are true:
+5. If `current_document` has no [BTCR2 Beacon] with the tuple's [Beacon Address], ignore the tuple. Process Next Update ends without applying an update.
+6. If the tuple's `targetVersionId` is `current_version_id + 1`, remove from `updates` each other tuple with the same `targetVersionId` and block height (a tied tuple). Raise a [`CONFLICTING_UPDATES`] error if any tied tuple meets both of the following conditions: [^4]
+    * `current_document` has a [BTCR2 Beacon] with the tied tuple's [Beacon Address].
+    * The [JSON Document Hashing] algorithm gives a different hash for the tied tuple's [BTCR2 Signed Update (data structure)] than for the tuple's.
+7. Copy `current_document`, `current_version_id`, `block_confirmations` and `block_mediantime` to `requested_state` if all of the following conditions are true:
     * `requested_state` is empty.
-    * The tuple's `targetVersionId` is more than `current_version_id`. [^4]
+    * The tuple's `targetVersionId` is more than `current_version_id`. [^5]
     * `resolutionOptions.versionTime` is provided.
-    * The tuple's block `mediantime` {{#cite Bitcoin-Core}} is after `resolutionOptions.versionTime`. [^5]
-7. Set `update` to the tuple's [BTCR2 Signed Update (data structure)] and [check `update.targetVersionId`](#check-update-version).
+    * The tuple's block `mediantime` {{#cite Bitcoin-Core}} is after `resolutionOptions.versionTime`. [^6]
+8. Set `update` to the tuple's [BTCR2 Signed Update (data structure)] and [check `update.targetVersionId`](#check-update-version).
 
-[^4]: This condition is necessary because the resolver accepts a duplicate update ([Confirm Duplicate Update](#confirm-duplicate-update)). The block of a duplicate can be after `versionTime` while the block of a subsequent version is before `versionTime`. Without this condition, the resolver selects the document at the duplicate, before it applies the subsequent version.
+[^4]: Process Next Update orders updates by block, not by their position in a block. The resolver removes all tied tuples at once, so the update it applies does not depend on the order in which it takes them. Without `proof` in the comparison, two tied updates that differ only in `proof` would pass this step; the resolver would apply the first and check only its proof, so resolvers that take tied tuples in different orders could disagree. Ties for other versions need no such step: [Confirm Duplicate Update](#confirm-duplicate-update) changes no state and checks no proof, and a later version raises [`LATE_PUBLISHING`] whichever tuple comes first.
 
-[^5]: The resolver applies an update whose block `mediantime` is equal to `versionTime`. The comparison has no tolerance. `mediantime` does not decrease from one block to the next. Each resolver reads the same value from the block chain, so each resolver selects the same version.
+[^5]: This condition is necessary because the resolver accepts a duplicate update ([Confirm Duplicate Update](#confirm-duplicate-update)). The block of a duplicate can be after `versionTime` while the block of a subsequent version is before `versionTime`. Without this condition, the resolver selects the document at the duplicate, before it applies the subsequent version.
+
+[^6]: The resolver applies an update whose block `mediantime` is equal to `versionTime`. The comparison has no tolerance. `mediantime` does not decrease from one block to the next. Each resolver reads the same value from the block chain, so each resolver selects the same version.
 
 
 ### Check `update.targetVersionId` { #check-update-version }
@@ -263,21 +268,21 @@ The resolver MUST find the entry of `current_document.capabilityInvocation` that
 
 Read `publicKeyMultibase` from that entry. When the entry is an embedded verification method object, read `publicKeyMultibase` from the object. When the entry is a reference, find the verification method in `current_document.verificationMethod` with an `id` that is equal to the reference. Read `publicKeyMultibase` from that verification method. Raise an [`INVALID_DID_UPDATE`] error if there is no verification method with that `id`.
 
-Raise an [`INVALID_DID_UPDATE`] error if any of the following conditions are true of the embedded verification method object, or of the verification method that the reference names: [^6]
+Raise an [`INVALID_DID_UPDATE`] error if any of the following conditions are true of the embedded verification method object, or of the verification method that the reference names: [^7]
 
 * `type` does not equal `"Multikey"`.
 * `controller` does not equal `did`.
 * `publicKeyMultibase` does not encode a secp256k1 public key as the Multikey section of the BIP340 Cryptosuite {{#cite BIP340-Cryptosuite}} specifies.
 
-[^6]: The BIP340 Cryptosuite {{#cite BIP340-Cryptosuite}} retrieves the key that verifies a proof with the Retrieve Verification Method algorithm of Controlled Identifiers v1.0 {{#cite CONTROLLED-IDENTIFIERS}}, which makes these checks. The resolver cannot dereference the verification method while it builds `current_document`, so it finds the method and makes the checks itself.
+[^7]: The BIP340 Cryptosuite {{#cite BIP340-Cryptosuite}} retrieves the key that verifies a proof with the Retrieve Verification Method algorithm of Controlled Identifiers v1.0 {{#cite CONTROLLED-IDENTIFIERS}}, which makes these checks. The resolver cannot dereference the verification method while it builds `current_document`, so it finds the method and makes the checks itself.
 
-If `update.proof.created` or `update.proof.expires` is present, check each value against the Bitcoin block that contains the [Beacon Signal] that announced `update`. [^7] Raise an [`INVALID_DID_UPDATE`] error if any of the following conditions are true:
+If `update.proof.created` or `update.proof.expires` is present, check each value against the Bitcoin block that contains the [Beacon Signal] that announced `update`. [^8] Raise an [`INVALID_DID_UPDATE`] error if any of the following conditions are true:
 
 * `update.proof.created` is after the timestamp in the block header.
 * `update.proof.expires` is before the block `mediantime` {{#cite Bitcoin-Core}}.
 * `update.proof.expires` is before `update.proof.created`, when both values are present.
 
-[^7]: In Data Integrity {{#cite VC-DATA-INTEGRITY}}, each method selects the time of interest for `created` and `expires`. On mainnet, the timestamp in the block header is approximately one hour later than `mediantime`. A controller signs a proof a short time before the block that contains it, so a check of `created` against `mediantime` rejects valid updates. For this reason, `created` uses the timestamp in the block header. A miner sets the timestamp in the header of its own block and can increase that value, but a single miner cannot change `mediantime`. The `expires` value limits the time between the signature and a replay of the update, so `expires` uses `mediantime`.
+[^8]: In Data Integrity {{#cite VC-DATA-INTEGRITY}}, each method selects the time of interest for `created` and `expires`. On mainnet, the timestamp in the block header is approximately one hour later than `mediantime`. A controller signs a proof a short time before the block that contains it, so a check of `created` against `mediantime` rejects valid updates. For this reason, `created` uses the timestamp in the block header. A miner sets the timestamp in the header of its own block and can increase that value, but a single miner cannot change `mediantime`. The `expires` value limits the time between the signature and a replay of the update, so `expires` uses `mediantime`.
 
 Use a BIP340 Cryptosuite {{#cite BIP340-Cryptosuite}} instance with `publicKeyMultibase` and the `"bip340-jcs-2025"` cryptosuite to verify `update`. Raise [`INVALID_DID_UPDATE`] if verification fails.
 
