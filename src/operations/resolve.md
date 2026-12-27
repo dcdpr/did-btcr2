@@ -98,12 +98,12 @@ Choose how to establish `current_document` based on the type of `genesis_bytes` 
 
 ### If `genesis_bytes` is a SHA-256 Hash
 
-Serialize the [Genesis Document], from `sidecar.genesisDocument` or from [CAS], with JCS {{#cite RFC8785}}, and replace every occurrence of `did:btcr2:_` in the result with `did`. Parse the result as JSON to form `current_document`. The resulting [DID Document (data structure)] MUST be conformant to DID Core v1.1 {{#cite DID-CORE}}, and `current_document.id` MUST equal `did`. Otherwise raise an [`INVALID_DID_DOCUMENT`] error.
+Serialize the [Genesis Document], from `sidecar.genesisDocument` or from [CAS], with JCS {{#cite RFC8785}}, and replace every occurrence of `did:btcr2:_` in the result with `did`. Parse the result as JSON to form `current_document`. The resulting [DID Document (data structure)] MUST be conformant to DID Core v1.1 {{#cite DID-CORE}}, `current_document.id` MUST equal `did`, and each beacon service MUST follow the rules in [Beacon Services]. Otherwise raise an [`INVALID_DID_DOCUMENT`] error.
 
 
 ### If `genesis_bytes` is a secp256k1 Public Key
 
-Render the [Initial DID Document] template with these values (Bitcoin addresses MUST use the Bitcoin URI Scheme {{#cite BIP321}}):
+Render the [Initial DID Document] template with these values (Bitcoin addresses MUST use the address prefixes of the network of the DID ([Algorithms Table 1: Network Values]), and MUST use the Bitcoin URI Scheme {{#cite BIP321}}):
 
 * `did`: The `did`.
 * `public-key-multikey`: Public key as a Multibase `"base-58-btc"` {{#cite CONTROLLED-IDENTIFIERS}} encoded string.
@@ -133,7 +133,7 @@ Parse the rendered template as JSON to form `current_document`. The resulting [D
 
 ## Find Beacon Signals { #find-beacon-signals }
 
-Scan the `service` entries in `current_document` ([DID Document (data structure)]) and identify [BTCR2 Beacons][BTCR2 Beacon] by matching service `type` to [Beacons Table 1: Beacon Types]. Parse each beacon `serviceEndpoint` as a [Beacon Address].
+Scan the `service` entries in `current_document` ([DID Document (data structure)]) and identify [BTCR2 Beacons][BTCR2 Beacon] by matching service `type` to [Beacons Table 1: Beacon Types]. Read the [Beacon Address] of each from its `serviceEndpoint` ([Beacon Services]).
 
 For each [Beacon Address] that is not in `scanned_beacons`:
 
@@ -235,7 +235,7 @@ Hash `current_document` with the [JSON Document Hashing] algorithm. Raise an [`I
 
 Apply the `update.patch` JSON Patch {{#cite RFC6902}} to `current_document`. Raise an [`INVALID_DID_UPDATE`] error if `update.patch` is malformed or fails to apply. JSON Patch operations are evaluated in order; the first operation that fails, including a failed `test` operation, fails the whole patch.
 
-Verify that `current_document` conforms to DID Core v1.1 {{#cite DID-CORE}} and that `current_document.id` equals `did`. Otherwise raise [`INVALID_DID_UPDATE`].
+Verify that `current_document` conforms to DID Core v1.1 {{#cite DID-CORE}}, that `current_document.id` equals `did`, and that each beacon service follows the rules in [Beacon Services]. Otherwise raise [`INVALID_DID_UPDATE`].
 
 Hash the patched `current_document` with the [JSON Document Hashing] algorithm. Raise an [`INVALID_DID_UPDATE`] error if the result does not match the decoded `update.targetHash`.
 

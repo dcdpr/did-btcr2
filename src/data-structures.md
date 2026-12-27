@@ -52,7 +52,7 @@ for `publicKeyJwk`.
 A DID document is a map data structure defined by the DID core v1.1 specification {{#cite
 DID-CORE}}.
 
-For this specification, a DID document's conformance to DID Core v1.1 {{#cite DID-CORE}} does not include checking a verification method or a service against the definition of its `type`. DID Core v1.1 takes both from Controlled Identifiers v1.0 {{#cite CONTROLLED-IDENTIFIERS}}, which leaves the material of a verification method to the specification of its type and lets each service type add and restrict properties. A resolver checks the material only of the verification method that signs a [BTCR2 Signed Update] ([Check `update.proof`](operations/resolve.md#check-update-proof)), and applies this specification's own rules to its beacon services ([Find Beacon Signals](operations/resolve.md#find-beacon-signals)).
+For this specification, a DID document's conformance to DID Core v1.1 {{#cite DID-CORE}} does not include checking a verification method or a service against the definition of its `type`. DID Core v1.1 takes both from Controlled Identifiers v1.0 {{#cite CONTROLLED-IDENTIFIERS}}, which leaves the material of a verification method to the specification of its type and lets each service type add and restrict properties. A resolver checks the material only of the verification method that signs a [BTCR2 Signed Update] ([Check `update.proof`](operations/resolve.md#check-update-proof)), and applies this specification's own rules to its beacon services ([Beacon Services]).
 
 The following properties MUST be included:
 
@@ -70,11 +70,11 @@ It can optionally include one or more of the following properties:
   method objects to be used for capability invocations.
 - `service`: An array of service objects.
   - [BTCR2 Beacons][BTCR2 Beacon] are declared as DID services using the service `type` specified in
-    [Beacons Table 1: Beacon Types].
+    [Beacons Table 1: Beacon Types], and follow the rules in [Beacon Services].
 
 Verification method references in this document MAY be relative DID URLs. DID Core v1.1 {{#cite DID-CORE}} permits this. Implementations MUST resolve a relative DID URL against the document `id` before they compare that URL with another reference. [^1]
 
-A resolver parses only one URL in a DID document. That URL is the `serviceEndpoint` of a [BTCR2 Beacon] service, and the resolver parses it as a [Beacon Address]. A resolver MAY treat all other URLs in the document as opaque strings. [^2]
+A resolver parses only one URL in a DID document. That URL is the `serviceEndpoint` of a [BTCR2 Beacon] service, and the resolver reads a [Beacon Address] from it ([Beacon Services]). A resolver MAY treat all other URLs in the document as opaque strings. [^2]
 
 [^1]: When an implementation resolves a relative DID URL against a DID base, the result cannot contain an authority component. The result therefore cannot contain a host. See DID Core v1.1 {{#cite DID-CORE}} for the resolution algorithm and for the components that a relative DID URL can contain.
 

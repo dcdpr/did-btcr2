@@ -37,7 +37,8 @@ in a then-current DID document.
 ## Beacon Address { #beacon-address }
 
 The Bitcoin address of a [BTCR2 Beacon]. Spends of [UTXO] controlled by this address are identified
-as [Beacon Signals][Beacon Signal].
+as [Beacon Signals][Beacon Signal]. Two Beacon Addresses are equal if they have the same output
+script.
 
 ## Beacon Announcement Map { #beacon-announcement-map }
 
