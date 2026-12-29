@@ -188,7 +188,7 @@ The OPTIONAL fields `nonce` and `updateId` of the [SMT Proof (data structure)] s
 * `updateId` only: `hash(0x01 + updateId)`. The [Beacon Signal] announces the update.
 * No `nonce` and no `updateId`: `cachedZero[0]`, the value of an empty leaf. The [Beacon Signal] announces no update, and the index is empty.
 
-For a non-empty leaf, the first byte of the hash input, `0x01`, `0x02` or `0x03`, is a tag that identifies the fields in the leaf value. Without the tags, different proof fields could produce the same leaf value. With the tags, two proofs with a different `nonce` or `updateId` cannot both verify for one `did` and one `id`, unless they give a SHA-256 collision.
+For a non-empty leaf, the first byte of the hash input, `0x01`, `0x02` or `0x03`, is a tag that identifies the fields in the leaf value. Two proofs with a different `nonce` or `updateId` cannot both verify for one `did` and one `id`, unless they give a SHA-256 collision.
 
 The [SMT Proof (data structure)] is verified by walking the tree starting from the leaf value to the root `proof.id`. Walking the tree means hashing sibling hashes from `proof.hashes` concatenated with a candidate hash to construct each node value. Each bit within the leaf node index (given by `hash(did)`) selects the side of the candidate hash: `0` for left, `1` for right. The sibling hash is on the other side. The walk starts at the leaf with `bitAt(255)` and stops at the root with `bitAt(0)`.
 
