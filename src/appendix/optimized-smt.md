@@ -199,7 +199,7 @@ The DID controller has to prove that there is either an update or a non-update i
 
 Assuming that the DID of interest is at index 13 (`int(hash(did)) == int(1101) == 13`), the [Aggregation Service] (the party responsible for constructing the [Sparse Merkle Tree]) must provide the DID controller with the `collapsed` bitmap for the path above leaf node 13 and the hashes of the non-empty peers along that path (the empty peers are recovered from the cached zeros).
 
-The [Aggregation Service] has the full [Sparse Merkle Tree], so it can give each DID controller the `id`, `collapsed` and `hashes` of their [SMT Proof]. It has only the leaf value, which is a hash, so the DID controller adds the `nonce` and the `updateId` that they used, and gives the complete [SMT Proof] to verifiers. This is an example proof for the four-level tree above. Its values are labels, not bytes. [SMT Proof (data structure)] shows proofs of the 256-level tree with correct byte values.
+The [Aggregation Service] has the full [Sparse Merkle Tree], so it can give each DID controller the `id`, `collapsed` and `hashes` of their [SMT Proof]. The [Aggregation Service] knows each leaf only by its value, which is a hash, and not the `nonce` or `updateId` behind it, so the DID controller adds the `nonce` and the `updateId` that they used, and gives the complete [SMT Proof] to verifiers. This is an example proof for the four-level tree above. Its values are labels, not bytes. [SMT Proof (data structure)] shows proofs of the 256-level tree with correct byte values.
 
 
 ```json
